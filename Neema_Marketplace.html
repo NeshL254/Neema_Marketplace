@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOIR — Collection</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0b;
+    --surface: #111113;
+    --card: #141416;
+    --border: #222226;
+    --accent: #c9a96e;
+    --accent-dim: #8a6e42;
+    --text-primary: #e8e4dc;
+    --text-secondary: #7a7670;
+    --text-dim: #3a3835;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text-primary);
+    font-family: 'Courier Prime', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Grain overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.6;
+  }
+
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    animation: fadeDown 0.8s ease both;
+  }
+
+  .logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2.4rem;
+    font-weight: 300;
+    letter-spacing: 0.3em;
+    color: var(--text-primary);
+  }
+
+  .logo span {
+    color: var(--accent);
+  }
+
+  nav {
+    display: flex;
+    gap: 2rem;
+  }
+
+  nav a {
+    color: var(--text-secondary);
+    text-decoration: none;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+
+  nav a:hover { color: var(--accent); }
+
+  .hero {
+    padding: 5rem 3rem 3rem;
+    animation: fadeDown 0.8s 0.1s ease both;
+  }
+
+  .hero-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3rem, 7vw, 6rem);
+    font-weight: 300;
+    line-height: 1;
+    color: var(--text-primary);
+    letter-spacing: -0.01em;
+  }
+
+  .hero h1 em {
+    font-style: italic;
+    color: var(--accent);
+  }
+
+  .hero-sub {
+    margin-top: 1.5rem;
+    color: var(--text-secondary);
+    font-size: 0.75rem;
+    letter-spacing: 0.15em;
+    max-width: 400px;
+  }
+
+  .divider {
+    height: 1px;
+    background: linear-gradient(90deg, var(--accent-dim), transparent);
+    margin: 0 3rem;
+  }
+
+  .filters {
+    padding: 1.5rem 3rem;
+    display: flex;
+    gap: 0.5rem;
+    animation: fadeUp 0.6s 0.3s ease both;
+  }
+
+  .filter-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text-secondary);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.5rem 1.2rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .filter-btn:hover, .filter-btn.active {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1px;
+    background: var(--border);
+    margin: 0 3rem 3rem;
+    animation: fadeUp 0.8s 0.4s ease both;
+  }
+
+  .card {
+    background: var(--card);
+    position: relative;
+    overflow: hidden;
+    cursor: pointer;
+    transition: background 0.4s;
+  }
+
+  .card::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(201,169,110,0.05) 0%, transparent 60%);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+
+  .card:hover {
+    background: #18181b;
+  }
+
+  .card:hover::after {
+    opacity: 1;
+  }
+
+  .card-img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    overflow: hidden;
+    position: relative;
+    background: var(--surface);
+  }
+
+  .card-img img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: brightness(0.85) contrast(1.1) saturate(0.7);
+    transition: transform 0.7s cubic-bezier(0.25, 0.46, 0.45, 0.94), filter 0.5s;
+  }
+
+  .card:hover .card-img img {
+    transform: scale(1.06);
+    filter: brightness(0.95) contrast(1.05) saturate(0.85);
+  }
+
+  .card-img-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(to top, rgba(10,10,11,0.6) 0%, transparent 50%);
+    pointer-events: none;
+  }
+
+  .badge {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    background: var(--accent);
+    color: #0a0a0b;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.7rem;
+    font-weight: 700;
+  }
+
+  .card-body {
+    padding: 1.4rem 1.6rem 1.6rem;
+    border-top: 1px solid var(--border);
+  }
+
+  .card-cat {
+    font-size: 0.6rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--accent-dim);
+    margin-bottom: 0.5rem;
+  }
+
+  .card-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.4rem;
+    font-weight: 300;
+    line-height: 1.2;
+    color: var(--text-primary);
+    margin-bottom: 0.4rem;
+    transition: color 0.3s;
+  }
+
+  .card:hover .card-name { color: var(--accent); }
+
+  .card-desc {
+    font-size: 0.68rem;
+    color: var(--text-secondary);
+    line-height: 1.6;
+    margin-bottom: 1.2rem;
+    letter-spacing: 0.03em;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .price {
+    font-size: 1.1rem;
+    color: var(--text-primary);
+    letter-spacing: 0.05em;
+  }
+
+  .price-orig {
+    font-size: 0.7rem;
+    color: var(--text-dim);
+    text-decoration: line-through;
+    margin-left: 0.5rem;
+  }
+
+  .add-btn {
+    background: none;
+    border: 1px solid var(--accent-dim);
+    color: var(--accent);
+    font-family: 'Courier Prime', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+
+  .add-btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #0a0a0b;
+  }
+
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 2rem 3rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    color: var(--text-dim);
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Stagger cards */
+  .card:nth-child(1) { animation: fadeUp 0.6s 0.45s ease both; }
+  .card:nth-child(2) { animation: fadeUp 0.6s 0.55s ease both; }
+  .card:nth-child(3) { animation: fadeUp 0.6s 0.65s ease both; }
+  .card:nth-child(4) { animation: fadeUp 0.6s 0.75s ease both; }
+  .card:nth-child(5) { animation: fadeUp 0.6s 0.85s ease both; }
+  .card:nth-child(6) { animation: fadeUp 0.6s 0.95s ease both; }
+
+  @media (max-width: 768px) {
+    header { padding: 1.5rem; flex-direction: column; gap: 1rem; }
+    .hero { padding: 3rem 1.5rem 2rem; }
+    .filters { padding: 1rem 1.5rem; flex-wrap: wrap; }
+    .grid { margin: 0 1.5rem 2rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+    footer { padding: 1.5rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">N<span>◆</span>IR</div>
+  <nav>
+    <a href="#">Collection</a>
+    <a href="#">About</a>
+    <a href="#">Contact</a>
+    <a href="#">Cart (0)</a>
+  </nav>
+</header>
+
+<section class="hero">
+  <p class="hero-label">SS 2026 — Curated Selection</p>
+  <h1>The <em>Dark</em><br>Collection</h1>
+  <p class="hero-sub">Refined objects for considered living. Each piece selected for its singular character.</p>
+</section>
+
+<div class="divider"></div>
+
+<div class="filters">
+  <button class="filter-btn active">All</button>
+  <button class="filter-btn">Fragrance</button>
+  <button class="filter-btn">Objects</button>
+  <button class="filter-btn">Apparel</button>
+  <button class="filter-btn">Rare</button>
+</div>
+
+<div class="grid">
+
+  <div class="card">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1541643600914-78b084683702?w=600&q=80" alt="Obsidian Candle">
+      <div class="card-img-overlay"></div>
+    </div>
+    <div class="card-body">
+      <div class="card-cat">Fragrance</div>
+      <div class="card-name">Obsidian Candle</div>
+      <div class="card-desc">Black beeswax with dark oud and smoked cedar. Burns for 60 hours.</div>
+      <div class="card-footer">
+        <div><span class="price">$84</span></div>
+        <button class="add-btn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&q=80" alt="Monolith Watch">
+      <div class="card-img-overlay"></div>
+      <div class="badge">New</div>
+    </div>
+    <div class="card-body">
+      <div class="card-cat">Objects</div>
+      <div class="card-name">Monolith Watch</div>
+      <div class="card-desc">Matte black case, sapphire crystal. Swiss movement. 40mm diameter.</div>
+      <div class="card-footer">
+        <div><span class="price">$1,240</span></div>
+        <button class="add-btn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1551028719-00167b16eac5?w=600&q=80" alt="Void Jacket">
+      <div class="card-img-overlay"></div>
+    </div>
+    <div class="card-body">
+      <div class="card-cat">Apparel</div>
+      <div class="card-name">Void Jacket</div>
+      <div class="card-desc">Waxed cotton shell, unstructured silhouette. Sizes XS–XL.</div>
+      <div class="card-footer">
+        <div><span class="price">$395</span><span class="price-orig">$520</span></div>
+        <button class="add-btn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1602143407151-7111542de6e8?w=600&q=80" alt="Eclipse Flask">
+      <div class="card-img-overlay"></div>
+      <div class="badge">Rare</div>
+    </div>
+    <div class="card-body">
+      <div class="card-cat">Objects</div>
+      <div class="card-name">Eclipse Flask</div>
+      <div class="card-desc">Matte black ceramic, hand-thrown. Limited to 50 pieces worldwide.</div>
+      <div class="card-footer">
+        <div><span class="price">$210</span></div>
+        <button class="add-btn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1588776814546-1ffcf47267a5?w=600&q=80" alt="Ash Cologne">
+      <div class="card-img-overlay"></div>
+    </div>
+    <div class="card-body">
+      <div class="card-cat">Fragrance</div>
+      <div class="card-name">Ash Cologne</div>
+      <div class="card-desc">Vetiver, birch tar, and black pepper. 50ml extrait de parfum.</div>
+      <div class="card-footer">
+        <div><span class="price">$165</span></div>
+        <button class="add-btn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-img">
+      <img src="https://images.unsplash.com/photo-1491553895911-0055eca6402d?w=600&q=80" alt="Shadow Runner">
+      <div class="card-img-overlay"></div>
+      <div class="badge">New</div>
+    </div>
+    <div class="card-body">
+      <div class="card-cat">Apparel</div>
+      <div class="card-name">Shadow Runner</div>
+      <div class="card-desc">All-black technical sneaker. Recycled materials. US sizes 6–13.</div>
+      <div class="card-footer">
+        <div><span class="price">$285</span></div>
+        <button class="add-btn">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<footer>
+  <span>© 2026 Noir — All Rights Reserved</span>
+  <span>6 products · Free shipping over $300</span>
+</footer>
+
+<script>
+  // Filter buttons
+  document.querySelectorAll('.filter-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    });
+  });
+
+  // Add to cart feedback
+  document.querySelectorAll('.add-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const orig = btn.textContent;
+      btn.textContent = 'Added ✓';
+      btn.style.background = 'var(--accent)';
+      btn.style.color = '#0a0a0b';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.background = '';
+        btn.style.color = '';
+      }, 1500);
+    });
+  });
+</script>
+
+</body>
+</html>
